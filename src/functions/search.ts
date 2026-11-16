@@ -1,4 +1,4 @@
-import { convertIRegexpToJsRegexp } from "../utils/convert-iregexp-to-js-regexp";
+import { compileIRegexp } from "../iregexp";
 import {
 	createFunctionDefinition,
 	LogicalTypeDef,
@@ -25,8 +25,13 @@ export const SearchFunction = createFunctionDefinition({
 			return FunctionType.LogicalFalse;
 		}
 
-		const ecmaScriptRegexPattern = convertIRegexpToJsRegexp(iRegexpPattern);
-		const testResult = new RegExp(ecmaScriptRegexPattern, "u").test(node);
-		return convertLogicalType(testResult);
+		// If the second argument is not a string conforming to RFC 9485, the
+		// result is LogicalFalse.
+		const iRegexp = compileIRegexp(iRegexpPattern);
+		if (iRegexp === undefined) {
+			return FunctionType.LogicalFalse;
+		}
+
+		return convertLogicalType(iRegexp.search(node));
 	},
 });

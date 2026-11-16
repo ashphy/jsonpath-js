@@ -1,4 +1,4 @@
-import { convertIRegexpToJsRegexp } from "../utils/convert-iregexp-to-js-regexp";
+import { compileIRegexp } from "../iregexp";
 import {
 	createFunctionDefinition,
 	LogicalTypeDef,
@@ -23,17 +23,13 @@ export const MatchFunction = createFunctionDefinition({
 			return FunctionType.LogicalFalse;
 		}
 
-		// Perform the following steps on an I-Regexp to obtain an ECMAScript regexp [ECMA-262]:
-		//
-		// For any unescaped dots (.) outside character classes (first alternative of charClass production), replace the dot with [^\n\r].
-		// Envelope the result in ^(?: and )$.
-		// The ECMAScript regexp is to be interpreted as a Unicode pattern ("u" flag; see Section 21.2.2 "Pattern Semantics" of [ECMA-262]).
-		//
-		// Note that where a regexp literal is required, the actual regexp needs to be enclosed in /.
-		const ecmaScriptRegexPattern = convertIRegexpToJsRegexp(iRegexpPattern);
-		const testResult = new RegExp(`^(?:${ecmaScriptRegexPattern})$`, "u").test(
-			node,
-		);
-		return convertLogicalType(testResult);
+		// If the second argument is not a string conforming to RFC 9485, the
+		// result is LogicalFalse.
+		const iRegexp = compileIRegexp(iRegexpPattern);
+		if (iRegexp === undefined) {
+			return FunctionType.LogicalFalse;
+		}
+
+		return convertLogicalType(iRegexp.match(node));
 	},
 });
