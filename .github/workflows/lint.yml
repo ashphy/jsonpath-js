@@ -51,6 +51,37 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Importing the package by its own name resolves through `exports` in
+      # package.json, so this also checks that the paths there exist.
+      - name: Load the CommonJS build
+        run: |
+          node -e '
+            const assert = require("node:assert");
+            const { JSONPathJS } = require("jsonpath-js");
+            assert.deepStrictEqual(new JSONPathJS("$.a").find({ a: 1 }), [1]);
+          '
+      - name: Load the ES module build
+        run: |
+          node --input-type=module -e '
+            import assert from "node:assert";
+            import { JSONPathJS } from "jsonpath-js";
+            assert.deepStrictEqual(new JSONPathJS("$.a").find({ a: 1 }), [1]);
+          '
+
   test-node:
     runs-on: ubuntu-latest
     strategy:
