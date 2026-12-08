@@ -11,6 +11,13 @@ import { createOracle, limitInputForOracle } from "./oracle";
 // One conforming construct is left to the example-based tests: "\-" outside a
 // character class, which an ECMAScript Unicode pattern rejects.
 
+// The oracle is only as good as the host RegExp engine. On Bun 1.2.5, the
+// oldest version this library supports, that engine gives wrong answers in
+// Unicode mode: /$(^)*/u.test("B") is false. The properties that use the
+// oracle therefore do not run on Bun. The engine itself does not depend on the
+// runtime, and the other tests still run there.
+const testWithOracle = test.skipIf(process.versions.bun !== undefined);
+
 // Compiles a pattern that conforms to RFC 9485. Throws when the parser rejects
 // it. Nested quantifiers can make a generated pattern compile to more than
 // MAX_PROGRAM_SIZE instructions; such a run is discarded.
@@ -323,7 +330,7 @@ describe("the I-Regexp engine agrees with the ECMAScript mapping of RFC 9485", (
 		TIMEOUT_MS,
 	);
 
-	test(
+	testWithOracle(
 		"match() and search() agree with the oracle on inputs near a match",
 		() => {
 			fc.assert(
@@ -341,7 +348,7 @@ describe("the I-Regexp engine agrees with the ECMAScript mapping of RFC 9485", (
 		TIMEOUT_MS,
 	);
 
-	test(
+	testWithOracle(
 		"match() and search() agree with the oracle on unrelated inputs",
 		() => {
 			fc.assert(
@@ -402,7 +409,7 @@ describe("the I-Regexp engine handles arbitrary strings as patterns", () => {
 		TIMEOUT_MS,
 	);
 
-	test(
+	testWithOracle(
 		"an accepted pattern means the same as it does to the oracle",
 		() => {
 			fc.assert(
