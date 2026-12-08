@@ -26,6 +26,10 @@ This parser uses [Peggy](https://peggyjs.org/) as a parser generator.
 5. Push to the branch: `git push origin my-new-feature`
 6. Submit a pull request :D
 
+### Node.js Version
+
+Use the Node.js version in `.node-version`. The library runs on Node.js 22 or later, but `npm run build` needs a newer release: tsup requires Node.js 22.18 or later, 24.11 or later, or 26.
+
 ### Running Locally
 
 ```sh
