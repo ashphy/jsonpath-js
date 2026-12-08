@@ -19,7 +19,7 @@ You can test JSONPath expressions online at [https://jsonpath.com/](https://json
 
 ## Supported Runtimes
 
-- Node v20+
+- Node v22+
 - Deno v2+
 - Bun v1.2+
 
