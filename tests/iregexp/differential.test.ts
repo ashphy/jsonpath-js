@@ -12,10 +12,13 @@ import { createOracle, limitInputForOracle } from "./oracle";
 // character class, which an ECMAScript Unicode pattern rejects.
 
 // The oracle is only as good as the host RegExp engine. On Bun 1.2.5, the
-// oldest version this library supports, that engine gives wrong answers in
-// Unicode mode: /$(^)*/u.test("B") is false. The properties that use the
-// oracle therefore do not run on Bun. The engine itself does not depend on the
-// runtime, and the other tests still run there.
+// version CI uses, that engine gives wrong answers in Unicode mode:
+// /$(^)*/u.test("B") is false. The properties that use the oracle therefore
+// do not run on Bun.
+//
+// The I-Regexp engine uses the host RegExp engine for one thing only: testing
+// a single code point against a Unicode category. The example-based tests
+// cover that, and they still run on Bun.
 const testWithOracle = test.skipIf(process.versions.bun !== undefined);
 
 // Compiles a pattern that conforms to RFC 9485. Throws when the parser rejects
