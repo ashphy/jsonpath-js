@@ -217,10 +217,41 @@ LogicalAndExpr = head:BasicExpr tail:(S "&&" S BasicExpr)* {
 // basic-expr					= paren-expr /
 //											 comparison-expr /
 //											 test-expr
+// NOTE: A basic expression that starts with a function expression is parsed by
+// FunctionComparisonOrTestExpr. No other alternative may parse a function
+// expression at the position where the basic expression starts. Otherwise a
+// nested function expression is parsed once per alternative at every nesting
+// level, and the parse time grows exponentially with the depth.
 BasicExpr
 	= ParenExpr
 	/ ComparisonExpr
+	/ FunctionComparisonOrTestExpr
+	/ NegatedTestExpr
 	/ TestExpr
+
+// A function expression, followed by the rest of a comparison if there is one.
+// Without the rest, the function expression is a test.
+//
+// NOTE: Literal comes before function-expr in comparable, so a function name
+// that starts with `true`, `false` or `null` is read as that literal, and the
+// comparison fails. The predicate keeps this behavior. A function name starts
+// with a lowercase letter, so these are the only literals it can start with.
+FunctionComparisonOrTestExpr
+	= left:FunctionExpr rest:(&{ return !/^(?:true|false|null)/.test(left.name); } S @ComparisonOp S @Comparable)? {
+		if (rest) {
+			return {
+				type: "ComparisonExpr",
+				left: left,
+				operator: rest[0],
+				right: rest[1]
+			};
+		}
+
+		return {
+			type: "TestExpr",
+			query: left,
+		};
+	}
 
 // paren-expr					= [logical-not-op S] "(" S logical-expr S ")"
 //																				 ; parenthesized expression
@@ -243,7 +274,18 @@ LogicalNotOp = "!"
 //											(filter-query / ; existence/non-existence
 //											 function-expr) ; LogicalType or
 //																			; NodesType
-TestExpr = not:(@LogicalNotOp S)? query:(FilterQuery / FunctionExpr) {
+// NOTE: A negated test is parsed by NegatedTestExpr, and a function expression
+// that is not negated by FunctionComparisonOrTestExpr. Both are alternatives
+// of BasicExpr, not of this rule, so that a nested negated filter query does
+// not need one more call per level.
+TestExpr = query:FilterQuery {
+	return {
+		type: "TestExpr",
+		query: query,
+	};
+}
+
+NegatedTestExpr = not:LogicalNotOp S query:(FilterQuery / FunctionExpr) {
 	return buildUnaryExpression(not, {
 		type: "TestExpr",
 		query: query,
@@ -265,7 +307,9 @@ RelQuery = CurrentNodeIdentifier segments:Segments {
 CurrentNodeIdentifier = "@"
 
 // comparison-expr		 = comparable S comparison-op S comparable
-ComparisonExpr = left:Comparable S op:ComparisonOp S right:Comparable {
+// NOTE: A comparison whose left side is a function expression is parsed by
+// FunctionComparisonOrTestExpr.
+ComparisonExpr = left:(Literal / SingularQuery) S op:ComparisonOp S right:Comparable {
 	return {
 		type: "ComparisonExpr",
 		left: left,
@@ -389,7 +433,21 @@ FunctionExpr = name:FunctionName "(" S args:(@FunctionArgument @(S "," S @Functi
 //											 logical-expr /
 //											 function-exprcl
 // NOTE: to prefer the function expr when the function is given as a argument.
-FunctionArgument = Literal / FilterQuery / FunctionExpr / LogicalExpr
+FunctionArgument = Literal / FilterQuery / FunctionExpr / ArgumentLogicalExpr
+
+// A logical expression that starts with a parenthesized or a negated
+// expression. Every other logical expression starts like one of the earlier
+// alternatives of FunctionArgument.
+//
+// NOTE: logical-expr in this place would parse a function expression a second
+// time after it has failed as an argument, at every nesting level.
+ArgumentLogicalExpr = head:ArgumentLogicalAndExpr tail:(S "||" S LogicalAndExpr)* {
+	return buildLogicalExpression(head, tail);
+}
+
+ArgumentLogicalAndExpr = head:(ParenExpr / NegatedTestExpr) tail:(S "&&" S BasicExpr)* {
+	return buildLogicalExpression(head, tail);
+}
 
 // segment						 = child-segment / descendant-segment
 Segment = ChildSegement / DescendantSegment
