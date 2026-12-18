@@ -428,12 +428,10 @@ function peg$parse(input, options) {
     return null;
   }
   function peg$f45(name, args) {
-    const head = args[0];
-    const tail = args[1];
     return {
     	type: "FunctionExpr",
     	name: name,
-    	args: [head].concat(tail)
+    	args: args === null ? [] : [args[0], ...args[1]]
     }
   }
   function peg$f46(head, tail) {

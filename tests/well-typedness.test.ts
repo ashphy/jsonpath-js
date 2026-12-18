@@ -59,3 +59,9 @@ describe("the constructor rejects a query that is not well-typed", () => {
 		expect(() => new JSONPathJS(query)).toThrow();
 	});
 });
+
+test("a function call without arguments is rejected for its arity", () => {
+	expect(() => new JSONPathJS("$[?count() == 1]")).toThrow(
+		"count() takes 1 argument(s) but was given 0",
+	);
+});
