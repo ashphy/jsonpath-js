@@ -3,6 +3,16 @@ import { isJsonObject } from "../utils";
 import { createFunctionDefinition, ValueTypeDef } from "./function-definitions";
 import type { FunctionType } from "./function-types";
 
+// A string is UTF-16 in memory, so a character outside the BMP takes two code
+// units but counts once. A lone surrogate is a unit of its own.
+const countScalarValues = (value: string): number => {
+	let count = 0;
+	for (const _ of value) {
+		count++;
+	}
+	return count;
+};
+
 // 2.4.4. length() Function Extension
 // Parameters:
 //   ValueType
@@ -22,7 +32,7 @@ export const LengthFunction = createFunctionDefinition({
 
 		// If the argument value is a string, the result is the number of Unicode scalar values in the string.
 		if (typeof node === "string") {
-			return node.length;
+			return countScalarValues(node);
 		}
 
 		// If the argument value is an array, the result is the number of elements in the array.
@@ -57,7 +67,7 @@ export const length = (
 
 	// If the argument value is a string, the result is the number of Unicode scalar values in the string.
 	if (typeof node === "string") {
-		return node.length;
+		return countScalarValues(node);
 	}
 
 	// If the argument value is an array, the result is the number of elements in the array.
