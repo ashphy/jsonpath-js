@@ -9,6 +9,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # The types follow the oldest supported Node.js release, the one in
+      # "engines" and .node-version.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   # The workflows pin each action to a commit SHA. Dependabot updates the
   # SHA and the version comment after it.
