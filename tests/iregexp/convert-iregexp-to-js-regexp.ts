@@ -5,6 +5,10 @@
 // Perform the following steps on an I-Regexp to obtain an ECMAScript regexp [ECMA-262]:
 //
 // For any unescaped dots (.) outside character classes (first alternative of charClass production), replace the dot with [^\n\r].
+//
+// Section 5.3 does not mention `^` and `$`, but they are NormalChar in an
+// I-Regexp and assertions in an ECMAScript regexp, so they are escaped outside
+// character classes.
 // Envelope the result in ^(?: and )$.
 // The ECMAScript regexp is to be interpreted as a Unicode pattern ("u" flag; see Section 21.2.2 "Pattern Semantics" of [ECMA-262]).
 //
@@ -42,6 +46,8 @@ export const convertIRegexpToJsRegexp = (pattern: string): string => {
 
 		if (c === "." && !inCharClass && !inEscape) {
 			result += "[^\\n\\r]";
+		} else if ((c === "^" || c === "$") && !inCharClass) {
+			result += `\\${c}`;
 		} else {
 			result += c;
 		}

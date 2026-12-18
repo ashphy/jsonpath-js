@@ -83,13 +83,13 @@ I-Regexp is a subset of the syntax that most regular expression engines accept, 
 | `\d`                                 | `[0-9]`                    |
 | `\w`                                 | `[A-Za-z0-9_]`             |
 | `\s`                                 | `[ \t\n\r]`                |
-| `\$`                                 | `[$]`                      |
+| `\$`                                 | `$`                        |
 | `(?:a\|b)`                           | `(a\|b)`                   |
 | `a*?`, `a+?`                         | No lazy quantifiers        |
 | `(?=a)`, `(?!a)`, `(?<=a)`, `(?<!a)` | No lookahead or lookbehind |
 | `\1`                                 | No backreferences          |
 
-Outside a character class, `^` matches only at the start of the string and `$` only at the end. A quantifier directly after `^` or `$`, as in `a$?`, is treated like a pattern that is not an I-Regexp.
+I-Regexp has no anchors. Outside a character class, `^` and `$` are ordinary characters, so `a$` matches the string `a$`. `match()` tests the whole string, and `search()` tests for a match anywhere in it.
 
 ### Matching time and limits
 

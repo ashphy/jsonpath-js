@@ -10,7 +10,6 @@ export type CharSet = {
 export type IRegexpNode =
 	| { type: "char"; codePoint: number }
 	| { type: "set"; set: CharSet }
-	| { type: "assertion"; kind: "start" | "end" }
 	| { type: "concatenation"; pieces: IRegexpNode[] }
 	| { type: "alternation"; branches: IRegexpNode[] }
 	// `max` is Infinity for unbounded quantifiers.

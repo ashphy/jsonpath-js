@@ -68,8 +68,6 @@ const countWays = (node: IRegexpNode, degree: number): Ways => {
 		case "char":
 		case "set":
 			return unit(degree, 1);
-		case "assertion":
-			return unit(degree, 0);
 		case "concatenation":
 			return node.pieces.reduce(
 				(ways, piece) => concatenate(ways, countWays(piece, degree)),

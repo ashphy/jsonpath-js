@@ -31,7 +31,6 @@ describe("matching time stays linear in the input length", () => {
 		["(a+a+)+b", "adjacent quantifiers in a group"],
 		["a*a*a*a*a*a*a*a*a*a*b", "adjacent quantifiers"],
 		["(a{1,10}){1,10}b", "nested range quantifiers"],
-		["^(a+)+$b", "nested quantifiers between assertions"],
 	])("%j: %s", (pattern) => {
 		const iRegexp = compileIRegexp(pattern);
 		const input = "a".repeat(INPUT_LENGTH);

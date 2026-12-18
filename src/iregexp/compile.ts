@@ -1,7 +1,5 @@
 import type { CharSet, IRegexpNode } from "./ast";
 import {
-	OP_ASSERT_END,
-	OP_ASSERT_START,
 	OP_CHAR,
 	OP_JUMP,
 	OP_MATCH,
@@ -129,9 +127,6 @@ export const compileIRegexpNode = (root: IRegexpNode): Program => {
 				push(OP_SET, index);
 				break;
 			}
-			case "assertion":
-				push(node.kind === "start" ? OP_ASSERT_START : OP_ASSERT_END);
-				break;
 			case "concatenation":
 				for (const piece of node.pieces) {
 					emit(piece);

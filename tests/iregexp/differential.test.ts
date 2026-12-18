@@ -101,7 +101,7 @@ const literal = (ch: string, pattern = ch): Fragment => ({
 
 // NormalChar
 const normalChar = fc
-	.constantFrom(..."abcABC01 ,-!", "é", "あ", "😀")
+	.constantFrom(..."abcABC01 ,-!^$", "é", "あ", "😀")
 	.map((ch) => literal(ch));
 
 // "."
@@ -227,25 +227,14 @@ const { regexp: fragment } = fc.letrec<{
 		sample: pieces.map((piece) => piece.sample).join(""),
 		exact: pieces.every((piece) => piece.exact),
 	})),
-	// piece = atom [ quantifier ], or an unquantified assertion
-	piece: fc.oneof(
-		{
-			weight: 12,
-			arbitrary: fc
-				.tuple(tie("atom"), quantifier, fc.nat({ max: 2 }))
-				.map(([atom, { pattern, min, max }, extra]) => ({
-					pattern: atom.pattern + pattern,
-					sample: atom.sample.repeat(Math.min(min + extra, max)),
-					exact: atom.exact,
-				})),
-		},
-		{
-			weight: 1,
-			arbitrary: fc
-				.constantFrom("^", "$")
-				.map((assertion) => ({ pattern: assertion, sample: "", exact: false })),
-		},
-	),
+	// piece = atom [ quantifier ]
+	piece: fc
+		.tuple(tie("atom"), quantifier, fc.nat({ max: 2 }))
+		.map(([atom, { pattern, min, max }, extra]) => ({
+			pattern: atom.pattern + pattern,
+			sample: atom.sample.repeat(Math.min(min + extra, max)),
+			exact: atom.exact,
+		})),
 	// atom = NormalChar / charClass / ( "(" i-regexp ")" )
 	atom: fc.oneof(
 		{ depthSize: "small", withCrossShrink: true },
