@@ -126,10 +126,6 @@ describe("no nested query shape is parsed in exponential time", () => {
 							const n = depth / open.tokens;
 							const query =
 								prefix + open.text.repeat(n) + middle + close.repeat(n);
-							// A call without arguments throws a TypeError instead of a
-							// syntax error, so such shapes are left out until that is
-							// fixed.
-							if (query.includes("()")) break;
 							if (isSlow(query)) {
 								slow.push(query);
 								if (slow.length >= MAX_REPORTED) break search;

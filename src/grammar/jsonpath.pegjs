@@ -419,12 +419,10 @@ LCALPHA = [\x61-\x7A]
 // function-expr			 = function-name "(" S [function-argument
 //													*(S "," S function-argument)] S ")"
 FunctionExpr = name:FunctionName "(" S args:(@FunctionArgument @(S "," S @FunctionArgument)*)? S ")" {
-	const head = args[0];
-	const tail = args[1];
 	return {
 		type: "FunctionExpr",
 		name: name,
-		args: [head].concat(tail)
+		args: args === null ? [] : [args[0], ...args[1]]
 	}
 }
 
