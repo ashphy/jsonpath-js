@@ -431,7 +431,14 @@ FunctionExpr = name:FunctionName "(" S args:(@FunctionArgument @(S "," S @Functi
 //											 logical-expr /
 //											 function-exprcl
 // NOTE: to prefer the function expr when the function is given as a argument.
-FunctionArgument = Literal / FilterQuery / FunctionExpr / ArgumentLogicalExpr
+FunctionArgument = Literal / SingularQueryArgument / FilterQuery / FunctionExpr / ArgumentLogicalExpr
+
+// A query argument that is a singular query. The syntax tree does not keep
+// the blanks that singular-query forbids inside brackets, so the grammar
+// marks the argument here.
+SingularQueryArgument = query:SingularQuery &(S ("," / ")")) {
+	return { ...query, singular: true };
+}
 
 // A logical expression that starts with a parenthesized or a negated
 // expression. Every other logical expression starts like one of the earlier

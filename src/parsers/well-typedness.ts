@@ -30,17 +30,6 @@ const isQuery = (
 ): argument is RelQuery | JsonpathQuery =>
 	argument.type === "CurrentNode" || argument.type === "Root";
 
-// A singular query has only name and index segments, each with one selector.
-const isSingularQuery = (query: RelQuery | JsonpathQuery): boolean =>
-	query.segments.every(
-		(segment) =>
-			Array.isArray(segment) &&
-			segment.length === 1 &&
-			(segment[0].type === "NameSelector" ||
-				segment[0].type === "MemberNameShorthand" ||
-				segment[0].type === "IndexSelector"),
-	);
-
 const checkSegments = (segments: Segment[]): void => {
 	for (const segment of segments) {
 		const selectors = Array.isArray(segment) ? segment : segment.selectors;
@@ -137,7 +126,7 @@ const checkArgument = (
 	switch (parameterType) {
 		case "ValueType":
 			if (argument.type === "Literal") return;
-			if (isQuery(argument) && isSingularQuery(argument)) {
+			if (isQuery(argument) && "singular" in argument) {
 				checkSegments(argument.segments);
 				return;
 			}

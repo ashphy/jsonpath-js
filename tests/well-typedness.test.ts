@@ -19,6 +19,8 @@ describe("the constructor accepts a well-typed query", () => {
 			"a ValueType result as a ValueType argument",
 		],
 		["$[?match(value(@[?@ == 1]), 'x')]", "a filter inside an argument"],
+		["$[?length( @.a ) == 1]", "blanks around a singular query argument"],
+		["$[?length(@.a [0]) == 1]", "a blank between singular query segments"],
 		[
 			"$[?count(@[?length(@) == 1]) > 0]",
 			"a well-typed function inside an argument",
@@ -39,6 +41,8 @@ describe("the constructor rejects a query that is not well-typed", () => {
 		["$[?length(@..a) < 3]", "a descendant segment"],
 		["$[?length(@[*]) < 3]", "a wildcard"],
 		["$[?length(@[0:1]) < 3]", "a slice"],
+		["$[?length(@[ 'a' ]) < 3]", "a blank inside the brackets of a name"],
+		["$[?length(@[ 0 ]) < 3]", "a blank inside the brackets of an index"],
 		[
 			"$[?length(@.a == 1) < 3]",
 			"a logical expression as a ValueType argument",

@@ -80,7 +80,7 @@ describe("a function name that starts with a literal", () => {
 			query: {
 				type: "FunctionExpr",
 				name: "truex",
-				args: [member("a").query],
+				args: [{ ...member("a").query, singular: true }],
 			},
 		});
 	});

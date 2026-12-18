@@ -89,8 +89,11 @@ export type FunctionExpr = {
 	name: string;
 	args: FunctionArgument[];
 };
+// A function argument that matches singular-query.
+export type SingularQueryArgument = SingularQuery & { singular: true };
 export type FunctionArgument =
 	| Literal
+	| SingularQueryArgument
 	| FilterQuery
 	| FunctionExpr
 	| LogicalOrExpr;
