@@ -1,6 +1,7 @@
 import type { JsonpathQuery } from "./grammar/ast";
 import { parse } from "./grammar/jsonpath-js";
 import { run } from "./parser";
+import { checkWellTypedness } from "./parsers/well-typedness";
 import type { Json } from "./types/json";
 import { escapeMemberName } from "./utils/escape-member-name";
 
@@ -28,6 +29,7 @@ export class JSONPathJS {
 	 */
 	constructor(query: string) {
 		const parseResult = parse(query);
+		checkWellTypedness(parseResult);
 		this.rootNode = parseResult;
 	}
 

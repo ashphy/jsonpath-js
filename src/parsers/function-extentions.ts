@@ -12,7 +12,7 @@ import { Nothing } from "../types/nothing";
 import { applyCurrentNode } from "./filter-selector";
 import { applyRoot } from "./root";
 
-const FunctionDefinitions = {
+export const FunctionDefinitions = {
 	length: LengthFunction,
 	count: CountFunction,
 	match: MatchFunction,
