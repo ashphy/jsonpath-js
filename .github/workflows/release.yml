@@ -18,7 +18,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          # Other jobs can write the npm cache. This job can publish, so it
+          # does not restore the cache.
+          package-manager-cache: false
 
       # npm trusted publishing requires npm 11.5.1 or later
       - name: Update npm
