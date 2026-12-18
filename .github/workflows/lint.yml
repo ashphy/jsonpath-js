@@ -14,9 +14,9 @@ jobs:
   check-parser-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -35,11 +35,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -54,10 +54,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The release workflow builds on this version.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -105,16 +105,20 @@ jobs:
 
   test-node:
     runs-on: ubuntu-latest
+    # The test runner cannot stop a synchronous test that does not finish.
+    # The limit stops the job before the six-hour default. The job takes
+    # under half a minute.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         node: [22, 24, 26]
     name: Test on node v${{ matrix.node }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci
@@ -122,9 +126,10 @@ jobs:
 
   test-deno:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: Test on deno
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: denoland/setup-deno@v2
@@ -135,9 +140,10 @@ jobs:
 
   test-bun:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: Test on bun
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: oven-sh/setup-bun@v2
