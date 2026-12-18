@@ -11,12 +11,8 @@ export const OP_SET = 1;
 export const OP_SPLIT = 2;
 // Continues at `args[pc]`.
 export const OP_JUMP = 3;
-// Continues at `pc + 1` only at the start of the input.
-export const OP_ASSERT_START = 4;
-// Continues at `pc + 1` only at the end of the input.
-export const OP_ASSERT_END = 5;
 // The pattern has matched.
-export const OP_MATCH = 6;
+export const OP_MATCH = 4;
 
 // A Thompson nondeterministic finite automaton (NFA) encoded as instructions.
 // Instruction 0 is the entry point.
@@ -73,12 +69,7 @@ export const createExecutor = (program: Program): Executor => {
 
 	// Adds `start` and every instruction reachable from it without consuming
 	// input. Only instructions that consume a code point are stored in `list`.
-	const addThread = (
-		list: Int32Array,
-		start: number,
-		position: number,
-		length: number,
-	): void => {
+	const addThread = (list: Int32Array, start: number): void => {
 		let top = 0;
 		stack[top++] = start;
 		while (top > 0) {
@@ -94,16 +85,6 @@ export const createExecutor = (program: Program): Executor => {
 				case OP_SPLIT:
 					stack[top++] = args[pc];
 					stack[top++] = pc + 1;
-					break;
-				case OP_ASSERT_START:
-					if (position === 0) {
-						stack[top++] = pc + 1;
-					}
-					break;
-				case OP_ASSERT_END:
-					if (position === length) {
-						stack[top++] = pc + 1;
-					}
 					break;
 				case OP_MATCH:
 					matched = true;
@@ -127,7 +108,7 @@ export const createExecutor = (program: Program): Executor => {
 		let position = 0;
 
 		startNewList();
-		addThread(current, 0, position, length);
+		addThread(current, 0);
 		let currentCount = count;
 
 		for (;;) {
@@ -152,12 +133,12 @@ export const createExecutor = (program: Program): Executor => {
 						? args[pc] === codePoint
 						: setAccepts(args[pc], codePoint);
 				if (accepted) {
-					addThread(next, pc + 1, position, length);
+					addThread(next, pc + 1);
 				}
 			}
 			if (search) {
 				// A match may start at any position.
-				addThread(next, 0, position, length);
+				addThread(next, 0);
 			}
 
 			const filled = next;

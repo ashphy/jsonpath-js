@@ -84,11 +84,11 @@ describe("parseIRegexp", () => {
 			["[\\p{L}]", "a category escape in a class"],
 			["[\\p{L}\\P{N}x-z]", "category escapes mixed with characters"],
 			["[😀-😂]", "a range of supplementary characters"],
-			// Assertions
-			["^a", "a start assertion"],
-			["a$", "an end assertion"],
-			["^$", "both assertions"],
-			["(^a)*", "an assertion inside a quantified group"],
+			// "^" and "$" are NormalChar
+			["^a$", "a caret and a dollar"],
+			["^*", "a quantified caret"],
+			["$+", "a quantified dollar"],
+			["^{2}", "a caret with a range quantifier"],
 		])("%j: %s", (pattern) => {
 			expect(() => parseIRegexp(pattern)).not.toThrow();
 		});
@@ -146,9 +146,6 @@ describe("parseIRegexp", () => {
 			["a{-1}", "a negative count"],
 			["a{1.5}", "a fractional count"],
 			["a{ 2}", "a count with whitespace"],
-			["^*", "a quantified start assertion"],
-			["$+", "a quantified end assertion"],
-			["^{2}", "a start assertion with a range quantifier"],
 			// Characters that are not NormalChar
 			["{", "a lone left brace"],
 			["}", "a lone right brace"],

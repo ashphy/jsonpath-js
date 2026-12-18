@@ -7,17 +7,11 @@ import { MAX_GROUP_DEPTH, MAX_REPEAT_COUNT } from "./limits";
 //
 // This is a checking implementation (Section 3.1): any pattern that does not
 // conform to the ABNF is rejected.
-//
-// One deliberate difference from the ABNF: `^` and `$` outside a character
-// class are start-of-input and end-of-input assertions rather than NormalChar.
-// The JSONPath Compliance Test Suite requires this behavior, which is what the
-// ECMAScript mapping in Section 5.3 produces.
 
 const EOF = -1;
 
 const LF = 0x0a;
 const CR = 0x0d;
-const DOLLAR = 0x24;
 const LEFT_PAREN = 0x28;
 const RIGHT_PAREN = 0x29;
 const ASTERISK = 0x2a;
@@ -149,16 +143,10 @@ export const parseIRegexp = (pattern: string): IRegexpNode => {
 
 	// piece = atom [ quantifier ]
 	const parsePiece = (): IRegexpNode => {
-		// A group that holds only an assertion parses to the assertion itself,
-		// and unlike a bare assertion it may be quantified.
-		const isBareAssertion = peek() === CARET || peek() === DOLLAR;
 		const atom = parseAtom();
 		const quantifier = parseQuantifier();
 		if (quantifier === undefined) {
 			return atom;
-		}
-		if (isBareAssertion) {
-			fail("an assertion cannot be quantified");
 		}
 		return { type: "repetition", node: atom, ...quantifier };
 	};
@@ -243,12 +231,6 @@ export const parseIRegexp = (pattern: string): IRegexpNode => {
 			}
 			case LEFT_BRACKET:
 				return parseCharClassExpr();
-			case CARET:
-				pos++;
-				return { type: "assertion", kind: "start" };
-			case DOLLAR:
-				pos++;
-				return { type: "assertion", kind: "end" };
 			default:
 				if (!isNormalChar(c)) {
 					fail(`unexpected ${describe(c)}`);

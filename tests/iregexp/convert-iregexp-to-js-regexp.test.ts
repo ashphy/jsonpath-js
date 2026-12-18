@@ -20,6 +20,11 @@ describe("convertIRegexpToJsRegexp", () => {
 		expect(result).toBe("a\\.c");
 	});
 
+	test("escapes ^ and $ outside character classes", () => {
+		expect(convertIRegexpToJsRegexp("^a$")).toBe("\\^a\\$");
+		expect(convertIRegexpToJsRegexp("[^$]")).toBe("[^$]");
+	});
+
 	test("should replace dot", () => {
 		const iregexPatternString = "a.c";
 		const result = convertIRegexpToJsRegexp(iregexPatternString);
