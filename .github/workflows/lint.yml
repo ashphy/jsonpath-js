@@ -66,7 +66,8 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # The release workflow installs without the install scripts.
+      - run: npm ci --ignore-scripts
 
       - name: Build
         run: npm run build

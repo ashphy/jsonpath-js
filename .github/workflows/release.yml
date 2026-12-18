@@ -24,12 +24,16 @@ jobs:
           # does not restore the cache.
           package-manager-cache: false
 
-      # npm trusted publishing requires npm 11.5.1 or later
+      # npm trusted publishing requires npm 11.5.1 or later. The version is
+      # pinned so that a new npm release does not change how this job
+      # publishes.
       - name: Update npm
-        run: npm install -g npm@latest
+        run: npm install -g npm@11.21.3
 
+      # The build needs no install scripts, so they do not run in the job
+      # that can publish. The build tools still run in this job.
       - name: Install
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build
         run: npm run build
