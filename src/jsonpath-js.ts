@@ -15,6 +15,18 @@ type PathSegmentsResult = {
 	segments: (string | number)[];
 };
 
+// A module-level function rather than a private class member: a `#private`
+// member makes the ESM and CJS declarations of JSONPathJS incompatible types.
+function convertPathSegmentToString(segment: string | number): string {
+	if (typeof segment === "string") {
+		if (segment === "$") {
+			return "$";
+		}
+		return `['${escapeMemberName(segment)}']`;
+	}
+	return `[${segment}]`;
+}
+
 /**
  * A JSONPath query engine for executing JSONPath queries against JSON data.
  * Fully implements the RFC 9535 JSONPath specification.
@@ -45,16 +57,6 @@ export class JSONPathJS {
 			.map((json) => json.value);
 	}
 
-	#convertPathSegmentToString(segment: string | number): string {
-		if (typeof segment === "string") {
-			if (segment === "$") {
-				return "$";
-			}
-			return `['${escapeMemberName(segment)}']`;
-		}
-		return `[${segment}]`;
-	}
-
 	/**
 	 * Executes the JSONPath query and returns both matching values and their JSONPath strings.
 	 * @param json - The JSON data to query against
@@ -63,11 +65,7 @@ export class JSONPathJS {
 	paths(json: Json): PathResult[] {
 		return this.pathSegments(json).map((result) => ({
 			value: result.value,
-			path:
-				"$" +
-				result.segments
-					.map((segment) => this.#convertPathSegmentToString(segment))
-					.join(""),
+			path: "$" + result.segments.map(convertPathSegmentToString).join(""),
 		}));
 	}
 
