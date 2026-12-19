@@ -47,8 +47,7 @@ export type MemberNameShorthand = {
 // ============================================================================
 export type BracketedSelection = Selector[];
 export type ChildSegement =
-	| BracketedSelection
-	| [WildcardSelector | MemberNameShorthand];
+	BracketedSelection | [WildcardSelector | MemberNameShorthand];
 export type DescendantSegment = {
 	type: "DescendantSegment";
 	selectors: BracketedSelection | (WildcardSelector | MemberNameShorthand)[];
@@ -92,11 +91,7 @@ export type FunctionExpr = {
 // A function argument that matches singular-query.
 export type SingularQueryArgument = SingularQuery & { singular: true };
 export type FunctionArgument =
-	| Literal
-	| SingularQueryArgument
-	| FilterQuery
-	| FunctionExpr
-	| LogicalOrExpr;
+	Literal | SingularQueryArgument | FilterQuery | FunctionExpr | LogicalOrExpr;
 
 // ============================================================================
 // Filter Expressions
