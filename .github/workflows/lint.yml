@@ -104,7 +104,8 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            for (const file of [pkg.types, pkg.exports["."].types]) {
+            const entry = pkg.exports["."];
+            for (const file of [pkg.types, entry.require.types, entry.import.types]) {
               fs.accessSync(file);
             }
           '
