@@ -188,10 +188,6 @@ const applyQuery = (
 			if (functionResult === FunctionType.LogicalTrue) return true;
 			if (functionResult === FunctionType.LogicalFalse) return false;
 
-			// NodesType
-			if (Array.isArray(functionResult)) {
-				return functionResult.length > 0;
-			}
 			// ValueType
 			throw new Error(`Function ${query.name} result must be compared`);
 		}

@@ -1,12 +1,27 @@
-import { FunctionType } from "../functions/function-types";
-import type { Json, JsonValue } from "../types/json";
-import { isNode, isNodeList, type Node, type NodeList } from "../types/node";
+import { FunctionType, isLogicalType } from "../functions/function-types";
+import type { NodeList } from "../types/node";
 import { Nothing } from "../types/nothing";
-import { isJsonPrimitive } from "../utils";
+
+// An evaluated function argument. A query produces a nodelist. A literal or a
+// function expression produces a value. The origin is recorded because the
+// shape cannot tell them apart: a JSON array looks like a nodelist.
+export type FunctionArgumentValue =
+	| { type: "nodes"; nodes: NodeList }
+	| {
+			type: "value";
+			value: FunctionType.ValueType | FunctionType.LogicalType;
+	  };
 
 export type FunctionTypeDef<T> = {
 	type: string;
-	convert: (arg: JsonValue | NodeList) => T;
+	convert: (arg: FunctionArgumentValue) => T;
+};
+
+const invalidArgument = (arg: FunctionArgumentValue, type: string): Error => {
+	const value = arg.type === "nodes" ? arg.nodes : arg.value;
+	return new Error(
+		`Invalid argument type "${JSON.stringify(value)}" is not a ${type}`,
+	);
 };
 
 // When the declared type of the parameter is ValueType and the argument is one of the following:
@@ -17,44 +32,37 @@ export type FunctionTypeDef<T> = {
 export const ValueTypeDef: FunctionTypeDef<FunctionType.ValueType> = {
 	type: "ValueType",
 	convert: (arg) => {
-		if (arg === Nothing) return arg;
-		if (isJsonPrimitive(arg)) return arg;
-		if (isNode(arg)) return arg.value;
-		if (isNodeList(arg)) {
-			if (arg.length === 0) return Nothing;
-			if (arg.length === 1) return arg[0].value;
+		if (arg.type === "value") {
+			if (!isLogicalType(arg.value)) return arg.value;
+		} else {
+			if (arg.nodes.length === 0) return Nothing;
+			if (arg.nodes.length === 1) return arg.nodes[0].value;
 		}
 
-		throw new Error(
-			`Invalid argument type "${JSON.stringify(arg)}" is not a ValueType`,
-		);
+		throw invalidArgument(arg, "ValueType");
 	},
 };
 
 export const NodesTypeDef: FunctionTypeDef<FunctionType.NodesType> = {
 	type: "NodesType",
 	convert: (arg) => {
-		if (isNodeList(arg)) return arg;
+		if (arg.type === "nodes") return arg.nodes;
 
-		throw new Error(
-			`Invalid argument type "${JSON.stringify(arg)}" is not a NodesType`,
-		);
+		throw invalidArgument(arg, "NodesType");
 	},
 };
 
 export const LogicalTypeDef: FunctionTypeDef<FunctionType.LogicalType> = {
 	type: "LogicalType",
 	convert: (arg) => {
-		if (arg === true) return FunctionType.LogicalTrue;
-		if (arg === false) return FunctionType.LogicalFalse;
-		if (Array.isArray(arg)) {
-			if (arg.length === 0) return FunctionType.LogicalFalse;
-			if (arg.length >= 1) return FunctionType.LogicalTrue;
+		if (arg.type === "nodes") {
+			return arg.nodes.length === 0
+				? FunctionType.LogicalFalse
+				: FunctionType.LogicalTrue;
 		}
+		if (isLogicalType(arg.value)) return arg.value;
 
-		throw new Error(
-			`Invalid argument type "${JSON.stringify(arg)}" is not a LogicalType`,
-		);
+		throw invalidArgument(arg, "LogicalType");
 	},
 };
 
@@ -97,7 +105,7 @@ export const extractArgs = <
 	Return extends FunctionTypeDef<unknown>,
 >(
 	functionDefinition: FunctionDefinition<Args, Return>,
-	args: (Json | Node | NodeList | Nothing)[],
+	args: FunctionArgumentValue[],
 ) => {
 	const argDefs = functionDefinition.args;
 	if (args.length !== argDefs.length) {
