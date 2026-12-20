@@ -46,7 +46,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@types/node": "22.20.8",
-		"fast-check": "^4.10.2",
+		"fast-check": "^5.0.1",
 		"lefthook": "^2.2.2",
 		"peggy": "5.1.1",
 		"tsup": "^9.0.0",
