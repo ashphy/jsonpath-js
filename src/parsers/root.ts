@@ -141,8 +141,9 @@ function applyMemberNameSelector(
 	}
 
 	// Applying the name-selector to an object node
-	// selects a member value whose name equals the member name M
-	if (selector.member in node.value) {
+	// selects a member value whose name equals the member name M.
+	// `in` would also find the members that every object inherits.
+	if (Object.hasOwn(node.value, selector.member)) {
 		return [addMemberPath(node, node.value[selector.member], selector.member)];
 	}
 	// or selects nothing if there is no such member value.
