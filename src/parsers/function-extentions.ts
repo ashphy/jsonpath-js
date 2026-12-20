@@ -1,13 +1,15 @@
 import { CountFunction } from "../functions/count";
-import { extractArgs } from "../functions/function-definitions";
+import {
+	extractArgs,
+	type FunctionArgumentValue,
+} from "../functions/function-definitions";
 import type { FunctionType } from "../functions/function-types";
 import { LengthFunction } from "../functions/length";
 import { MatchFunction } from "../functions/match";
 import { SearchFunction } from "../functions/search";
 import { ValueFunction } from "../functions/value";
 import type { FunctionArgument, FunctionExpr } from "../grammar/ast";
-import type { Json } from "../types/json";
-import type { Node, NodeList } from "../types/node";
+import type { Node } from "../types/node";
 import { Nothing } from "../types/nothing";
 import { applyCurrentNode } from "./filter-selector";
 import { applyRoot } from "./root";
@@ -24,10 +26,7 @@ export const applyFunction = (
 	func: FunctionExpr,
 	rootNode: Node,
 	node: Node,
-):
-	| FunctionType.ValueType
-	| FunctionType.NodesType
-	| FunctionType.LogicalType => {
+): FunctionType.ValueType | FunctionType.LogicalType => {
 	const evaluatedArgs = func.args.map((arg) => {
 		return applyFunctionArgument(arg, rootNode, node);
 	});
@@ -62,16 +61,19 @@ const applyFunctionArgument = (
 	argument: FunctionArgument,
 	rootNode: Node,
 	node: Node,
-): Json | Node | NodeList | Nothing => {
+): FunctionArgumentValue => {
 	switch (argument.type) {
 		case "Literal":
-			return argument.member;
+			return { type: "value", value: argument.member };
 		case "CurrentNode":
-			return applyCurrentNode(argument, rootNode, [node]);
+			return {
+				type: "nodes",
+				nodes: applyCurrentNode(argument, rootNode, [node]),
+			};
 		case "Root":
-			return applyRoot(argument, rootNode);
+			return { type: "nodes", nodes: applyRoot(argument, rootNode) };
 		case "FunctionExpr":
-			return applyFunction(argument, rootNode, node);
+			return { type: "value", value: applyFunction(argument, rootNode, node) };
 		default:
 			// TODO: remove default case
 			throw new Error(`Unknown argument type "${argument.type}"`);
