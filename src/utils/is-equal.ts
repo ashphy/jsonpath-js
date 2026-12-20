@@ -54,7 +54,10 @@ function isEqualImpl(
 			return false;
 		}
 
-		return keysA.every((key) => isEqualImpl(a[key], b[key], visited));
+		// `b[key]` alone would also read a member that `b` inherits.
+		return keysA.every(
+			(key) => Object.hasOwn(b, key) && isEqualImpl(a[key], b[key], visited),
+		);
 	}
 
 	return false;

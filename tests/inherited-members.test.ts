@@ -44,6 +44,27 @@ describe("members that an object inherits", () => {
 		});
 	});
 
+	// Section 2.3.5.2.2: two objects are equal only if they have the same
+	// names. `Object.prototype` has no names of its own, so it looks like `{}`.
+	describe("in a comparison of two objects", () => {
+		const differ = JSON.parse(
+			'[{"a": {"__proto__": {}}, "b": {"role": "admin"}}]',
+		);
+		const same = JSON.parse(
+			'[{"a": {"__proto__": {}}, "b": {"__proto__": {}}}]',
+		);
+
+		it("does not stand in for a member that an object lacks", () => {
+			expect(select("$[?@.a == @.b]", differ)).toEqual([]);
+			expect(select("$[?@.b == @.a]", differ)).toEqual([]);
+			expect(select("$[?@.a != @.b]", differ)).toEqual(differ);
+		});
+
+		it("still compares a member with that name", () => {
+			expect(select("$[?@.a == @.b]", same)).toEqual(same);
+		});
+	});
+
 	it("never returns Object.prototype", () => {
 		const result = select("$.a.__proto__", { a: { b: 1 } }) as unknown[];
 
